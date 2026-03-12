@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop Kantin Sekolah</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #121212; color: #f5f5f5; padding: 20px; }
+        h1, h2 { color: #ffcc00; }
+        .balance { background-color: #1e1e1e; padding: 10px; border-radius: 10px; margin-bottom: 20px; text-align: center; }
+        .item-card { background-color: #1e1e1e; padding: 15px; border-radius: 10px; box-shadow: 0 0 10px #ffcc00; margin-bottom: 15px; }
+        button { padding: 8px 12px; background-color: #ffcc00; border: none; color: #000; border-radius: 5px; cursor: pointer; transition: all 0.2s ease; }
+        button:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(255,204,0,0.5); background-color: #e6b800; }
+        button:disabled { background-color: #666; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <h1>Shop Kantin Sekolah</h1>
+    <div class="balance" id="balance">Saldo: Rp0</div>
+    <h2>Barang Tersedia</h2>
+    <div id="items"></div>
+
+    <script>
+        let currentUser;
+
+        async function loadData() {
+            try {
+                const meRes = await fetch('/me');
+                const user = await meRes.json();
+                if (!user) { alert('Not logged in'); window.location.href='/'; return; }
+                currentUser = user;
+                document.getElementById('balance').innerText = `Saldo: Rp${user.deposit}`;
+
+                const itemsRes = await fetch('/api/items');
+                const items = await itemsRes.json();
+                renderItems(items);
+            } catch (err) {
+                console.error('Error loading data:', err);
+                alert('Error loading shop data');
+            }
+        }
+
+        function renderItems(items) {
+            const itemsDiv = document.getElementById('items');
+            itemsDiv.innerHTML = items.map(item => `
+                <div class="item-card">
+                    <h3>${item.name}</h3>
+                    <p>Harga: Rp${item.price}</p>
+                    <p>Stock: ${item.stock}</p>
+                    <button onclick="buyItem(${item.id})" ${item.stock <= 0 || currentUser.deposit < item.price ? 'disabled' : ''}>Beli</button>
+                </div>
+            `).join('');
+        }
+
+        async function buyItem(itemId) {
+            try {
+                const res = await fetch('/api/buy', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: currentUser.username, itemId })
+                });
+                const result = await res.json();
+                if (result.success) {
+                    alert('Pembelian berhasil!');
+                    // Update balance immediately
+                    currentUser.deposit = result.newDeposit;
+                    document.getElementById('balance').innerText = `Saldo: Rp${currentUser.deposit}`;
+                    // Re-fetch items to update stock
+                    const itemsRes = await fetch('/api/items');
+                    const items = await itemsRes.json();
+                    renderItems(items);
+                } else {
+                    alert(result.msg || 'Pembelian gagal');
+                }
+            } catch (err) {
+                console.error('Error buying item:', err);
+                alert('Error during purchase');
+            }
+        }
+
+        loadData();
+    </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel Kantin Sekolah</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: #f5f5f5;
+            padding: 20px;
+        }
+        h2 {
+            color: #ffcc00;
+        }
+        input, button {
+            margin: 5px 0;
+            padding: 8px;
+            width: 200px;
+        }
+        button {
+            cursor: pointer;
+            background-color: #ffcc00;
+            border: none;
+            color: #000;
+            border-radius: 5px;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-3px);
+        }
+        .section {
+            margin-bottom: 30px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Admin Panel Kantin Sekolah</h1>
+
+    <!-- Kelola Barang -->
+    <div class="section">
+        <h2>Kelola Barang</h2>
+        <input id="itemName" placeholder="Nama Barang"><br>
+        <input id="itemPrice" placeholder="Harga"><br>
+        <input id="itemStock" placeholder="Stock"><br>
+        <button onclick="addItem()">Tambah / Update Barang</button>
+        <button onclick="window.location.href='/admin/delete-items'">Hapus Barang</button>  <!-- Changed to navigate -->
+    </div>
+
+    <!-- Kelola User -->
+    <div class="section">
+        <h2>Kelola User</h2>
+        <input id="userName" placeholder="Nama User"><br>
+        <input id="userPassword" placeholder="Password"><br>
+        <input id="userBalance" placeholder="Saldo Awal"><br>
+        <button onclick="addUser()">Tambah User</button>
+    </div>
+
+    <!-- Topup Saldo -->
+    <div class="section">
+        <h2>Top Up Saldo</h2>
+        <input id="topupUser" placeholder="Nama User"><br>
+        <input id="topupAmount" placeholder="Jumlah Top Up"><br>
+        <button onclick="topUp()">Top Up</button>
+    </div>
+
+    <!-- Reset Password -->
+    <div class="section">
+        <h2>Reset Password</h2>
+        <input id="resetUser" placeholder="Nama User"><br>
+        <input id="resetPassword" placeholder="Password Baru"><br>
+        <button onclick="resetPassword()">Reset Password</button>
+    </div>
+
+    <!-- Navigasi -->
+    <div class="section">
+        <button onclick="window.location.href='/admin/students'">Data Students</button>
+        <button onclick="window.location.href='/admin/riwayat'">Riwayat Pembelian</button>
+        <button onclick="window.location.href='/admin/changelog'">Changelog</button>
+        <button onclick="window.location.href='/admin'">Kembali ke Admin Panel</button>
+        <button onclick="window.location.href='/'">Logout</button>
+    </div>
+
+    <script src="/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riwayat Pembelian</title>
+<style>
+body { font-family: Arial, sans-serif; background-color: #121212; color: #f5f5f5; padding: 20px; }
+h1 { color: #ffcc00; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+th, td { padding: 10px; border: 1px solid #333; text-align: left; }
+button { padding: 8px 12px; background-color: #ffcc00; color: #000; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; transition: all 0.2s ease; position: relative; }
+button:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(255,204,0,0.5); background-color: #e6b800; }
+</style>
+</head>
+<body>
+<h1>Riwayat Pembelian</h1>
+<table id="historyTable">
+    <thead>
+        <tr>
+            <th>User</th>
+            <th>Jenis</th>
+            <th>Jumlah</th>
+            <th>Tanggal</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+<button onclick="window.location.href='/admin'">Kembali ke Admin Panel</button>
+
+<script>
+async function loadHistory() {
+    const res = await fetch('/api/transactions'); // pastikan server.js ada route /api/transactions
+    const data = await res.json();
+    const tbody = document.querySelector('#historyTable tbody');
+    tbody.innerHTML = data.map(t => `<tr><td>${t.username}</td><td>${t.type}</td><td>${t.amount || '-'}</td><td>${t.created_at}</td></tr>`).join('');
+}
+loadHistory();
+</script>
+</body>
+</html>

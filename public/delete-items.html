@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hapus Barang - Admin</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: #f5f5f5;
+            padding: 20px;
+        }
+        h1, h2 {
+            color: #ffcc00;
+        }
+        .item-card {
+            background-color: #1e1e1e;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #ffcc00;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        button {
+            padding: 8px 12px;
+            background-color: #ff0000;
+            border: none;
+            color: #fff;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-3px);
+        }
+        .back-btn {
+            background-color: #ffcc00;
+            color: #000;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Hapus Barang</h1>
+    <button class="back-btn" onclick="window.location.href='/admin'">Kembali ke Admin Panel</button>
+    <h2>Daftar Barang</h2>
+    <div id="items"></div>
+
+    <script>
+        async function loadItems() {
+            try {
+                const res = await fetch('/api/items');
+                const items = await res.json();
+                const itemsDiv = document.getElementById('items');
+                itemsDiv.innerHTML = items.map(item => `
+                    <div class="item-card">
+                        <div>
+                            <h3>${item.name}</h3>
+                            <p>Harga: Rp${item.price}</p>
+                            <p>Stock: ${item.stock}</p>
+                        </div>
+                        <button onclick="deleteItem('${item.name}')">Hapus</button>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error('Error loading items:', err);
+                alert('Error loading items');
+            }
+        }
+
+        async function deleteItem(name) {
+            if (!confirm(`Yakin hapus "${name}"?`)) return;
+            try {
+                const res = await fetch('/admin/deleteItem', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+                const result = await res.json();
+                alert(result.message || result.error);
+                loadItems();  // Refresh list
+            } catch (err) {
+                console.error('Error deleting item:', err);
+                alert('Error deleting item');
+            }
+        }
+
+        loadItems();
+    </script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riwayat Pembelian</title>
+<style>
+body { font-family: Arial, sans-serif; background-color: #121212; color: #f5f5f5; padding: 20px; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+th, td { border: 1px solid #333; padding: 8px; text-align: left; }
+th { background-color: #ffcc00; color: #000; }
+button { margin-top: 10px; padding: 8px; cursor: pointer; background-color: #ffcc00; border: none; color: #000; }
+</style>
+</head>
+<body>
+<h1>Riwayat Pembelian</h1>
+<table>
+<thead>
+<tr>
+<th>Nama User</th>
+<th>Jenis Transaksi</th>
+<th>Jumlah</th>
+<th>Tanggal</th>
+</tr>
+</thead>
+<tbody id="historyBody"></tbody>
+</table>
+<button onclick="window.location.href='/admin'">Kembali ke Admin Panel</button>
+
+<script>
+async function fetchHistory() {
+  const history = await fetch("/api/allTransactions").then(r=>r.json());
+  const tbody = document.getElementById("historyBody");
+  tbody.innerHTML = "";
+  history.forEach(h=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${h.username}</td><td>${h.type}</td><td>${h.amount||''}</td><td>${h.created_at}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+fetchHistory();
+</script>
+</body>
+</html>
